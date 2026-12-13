@@ -64,6 +64,23 @@ class ScriptsTest(unittest.TestCase):
         self.assertTrue({"node", "python"} <= set(m["stacks"]), m["stacks"])
         self.assertIn("MAP.md", [p.name for p in (self.root / ".site2mcp").iterdir()])
 
+    def test_graphify_advice_follows_size_and_graph(self):
+        m = json.loads((self.root / ".site2mcp/map.json").read_text())
+        self.assertFalse(m["size"]["large"])
+        self.assertEqual(m["graphify_advice"], "skip")
+        (self.root / "graphify-out").mkdir()
+        run("map.py", "build", root=self.root)
+        self.assertEqual(json.loads((self.root / ".site2mcp/map.json").read_text())["graphify_advice"], "use")
+
+    def test_large_codebase_gets_graphify_offer(self):
+        big = self.root / "api/src/many.ts"
+        big.write_text("\n".join(f'r.get("/api/thing{i}/:id", requireAuth, h);' for i in range(160)))
+        run("map.py", "build", root=self.root)
+        m = json.loads((self.root / ".site2mcp/map.json").read_text())
+        self.assertTrue(m["size"]["large"])
+        self.assertIn(m["graphify_advice"], ("offer", "run"))  # "run" when graphify is installed here
+        self.assertIn("graphifyy==", (self.root / ".site2mcp/MAP.md").read_text() + "graphifyy==" * (m["graphify_advice"] == "run"))
+
     def test_ledger_plans_names_and_risks(self):
         run("ledger.py", "init", root=self.root)
         led = json.loads((self.root / ".site2mcp/ledger.json").read_text())

@@ -1,6 +1,6 @@
 {
   "name": "site2mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Turn any website or web app into a secure MCP server for AI agents, plus an optional in-site assistant. Maps the codebase, plans every tool in a ledger and builds them in a loop with the user's permissions, approvals, audit and tests.",
   "author": { "name": "Hasnain Muavia", "url": "https://github.com/HasnainMuavia1" },
   "homepage": "https://github.com/HasnainMuavia1/site2mcp",

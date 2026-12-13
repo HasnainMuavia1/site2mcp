@@ -1,13 +1,13 @@
 {
   "name": "site2mcp",
   "owner": { "name": "Hasnain Muavia", "url": "https://github.com/HasnainMuavia1" },
-  "metadata": { "description": "site2mcp: make any website usable by AI agents through MCP.", "version": "0.1.0" },
+  "metadata": { "description": "site2mcp: make any website usable by AI agents through MCP.", "version": "0.2.0" },
   "plugins": [
     {
       "name": "site2mcp",
       "source": "./",
       "description": "Website or web app → secure MCP server (+ optional in-site assistant), built tool by tool in a loop.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "author": { "name": "Hasnain Muavia" },
       "license": "MIT",
       "keywords": ["mcp", "ai-agents", "oauth", "chatbot", "enterprise"],

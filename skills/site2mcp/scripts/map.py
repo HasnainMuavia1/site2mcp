@@ -9,12 +9,17 @@ instead of the whole repository. Standard library only; works on any OS.
 What it finds: the stack(s), every HTTP route or RPC (method, path, file:line, handler, auth hints),
 OpenAPI / GraphQL specs, data models, permission checks, background jobs, and any MCP server already present.
 If a graphify graph (graphify-out/) exists it is linked so agents can query it for deeper questions.
+On large codebases with no graph it recommends offering graphify (see references/codemap.md).
 """
 from __future__ import annotations
 
-import argparse, json, os, re, sys
+import argparse, json, os, re, shutil, sys
 from collections import Counter, defaultdict
 from pathlib import Path
+
+# A codebase this size or bigger benefits from a knowledge graph (see references/codemap.md).
+LARGE = {"routes": 150, "files": 1500, "lines": 150_000}
+GRAPHIFY_PIN = "graphifyy==0.9.129"
 
 SKIP_DIRS = {".git", "node_modules", ".next", "dist", "build", "out", "vendor", ".venv", "venv", "__pycache__", "target", "bin", "obj",
              ".site2mcp", "coverage", ".turbo", ".cache", "storage", "public", "static", "graphify-out", ".idea", ".vscode", "migrations"}
@@ -120,6 +125,7 @@ def build(root: Path) -> dict:
 
     routes, models, auth_files, jobs, mcp_files, specs, gql, actions = [], set(), Counter(), [], [], [], [], []
     controller_prefix: dict[str, str] = {}
+    n_files = n_lines = 0
     for p in walk(root):
         rel = str(p.relative_to(root))
         try:
@@ -127,6 +133,8 @@ def build(root: Path) -> dict:
         except OSError:
             continue
         lines = text.splitlines()
+        n_files += 1
+        n_lines += len(lines)
         if AUTH_HINT.search(text):
             auth_files[rel] = len(AUTH_HINT.findall(text))
         if MCP_HINT.search(text):
@@ -199,13 +207,30 @@ def build(root: Path) -> dict:
             r["area"] = area_of(r["path"])
             uniq.append(r)
     graphify = root / "graphify-out"
+    large = len(uniq) >= LARGE["routes"] or n_files >= LARGE["files"] or n_lines >= LARGE["lines"]
+    if graphify.exists():
+        advice = "use"
+    elif large:
+        advice = "run" if shutil.which("graphify") else "offer"
+    else:
+        advice = "skip"
     return {
         "root": str(root), "stacks": [s for s, _ in stacks.most_common()],
         "routes": sorted(uniq, key=lambda r: (r["area"], r["path"], r["method"])),
         "server_actions": actions, "graphql": gql, "openapi": specs, "models": sorted(models),
         "auth_files": [f for f, _ in auth_files.most_common(25)], "jobs": sorted(set(jobs))[:40], "existing_mcp": sorted(set(mcp_files))[:20],
         "graphify": str(graphify.relative_to(root)) if graphify.exists() else None,
+        "size": {"files": n_files, "lines": n_lines, "large": large},
+        "graphify_advice": advice,
     }
+
+
+GRAPHIFY_ADVICE = {
+    "use": "A graphify graph exists at `{path}`: query it for call chains and cross-file questions instead of reading files.",
+    "run": "Large codebase and graphify is installed: build a graph of the code folders (`/graphify <code dir>`) before the loop. See references/codemap.md.",
+    "offer": "Large codebase, no graph: ask the user once whether to install graphify (`uv tool install {pin}`) to save tokens. If they decline, this map is enough. See references/codemap.md.",
+    "skip": "This map is enough for a codebase this size; no knowledge graph needed.",
+}
 
 
 def render(m: dict) -> str:
@@ -214,8 +239,9 @@ def render(m: dict) -> str:
         by[r["area"]].append(r)
     out = [f"# Code map: {Path(m['root']).name}", "",
            f"Stacks: {', '.join(m['stacks']) or 'unknown'}  |  Routes: {len(m['routes'])}  |  Areas: {len(by)}  |  Models: {len(m['models'])}", ""]
-    if m["graphify"]:
-        out += [f"A graphify graph exists at `{m['graphify']}`: query it for call chains and cross-file questions instead of reading files.", ""]
+    size = m.get("size", {})
+    out += [f"Size: {size.get('files', '?')} source files, {size.get('lines', '?')} lines{' (large)' if size.get('large') else ''}", ""]
+    out += [GRAPHIFY_ADVICE[m.get("graphify_advice", "skip")].format(path=m["graphify"], pin=GRAPHIFY_PIN), ""]
     if m["existing_mcp"]:
         out += ["Existing MCP code (extend it, don't start a second server):"] + [f"- {f}" for f in m["existing_mcp"]] + [""]
     if m["openapi"]:
@@ -255,6 +281,8 @@ def main() -> int:
         areas = len({r["area"] for r in m["routes"]})
         print(f"Mapped {len(m['routes'])} routes in {areas} areas, {len(m['server_actions'])} server actions, {len(m['graphql'])} GraphQL fields, {len(m['models'])} models.")
         print(f"Stacks: {', '.join(m['stacks']) or 'unknown'}. Wrote {out / 'MAP.md'} ({len((out / 'MAP.md').read_text()) // 4} tokens approx).")
+        print(f"Size: {m['size']['files']} files, {m['size']['lines']} lines. graphify: {m['graphify_advice']}"
+              + (f" (ask the user, then: uv tool install {GRAPHIFY_PIN})" if m["graphify_advice"] == "offer" else ""))
         if not (root / ".gitignore").exists() or ".site2mcp" not in (root / ".gitignore").read_text():
             print("Tip: add .site2mcp/ to .gitignore.")
         return 0
