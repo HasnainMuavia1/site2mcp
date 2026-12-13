@@ -3,6 +3,8 @@
 All notable changes to this project are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Added
+- README install guide: the `skills` installer for any agent, the Claude Code plugin, a manual copy for macOS, Linux and Windows, a table of skill folders per agent, how to check, update and remove.
 
 ## [0.2.0] - 2026-12-13
 ### Added

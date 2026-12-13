@@ -20,7 +20,7 @@ You point your coding agent at your codebase and say *"make my app work with AI 
 
 ## What you get
 
-| | |
+| Part | What it does |
 |---|---|
 | **An MCP server for your app** | Lives in your backend at `/mcp` (or beside it), calls the same services your pages use, and works with any MCP client. |
 | **Tools agents use well** | Named `area_verb_object`, clear descriptions, typed inputs and outputs, pagination, short answers by default, errors that say what to do next. |
@@ -28,22 +28,100 @@ You point your coding agent at your codebase and say *"make my app work with AI 
 | **An optional in-site assistant** | A dependency-free `<site-agent>` widget and a server-side agent with approval cards. No keys in the browser. |
 | **A skill any agent can run** | A plain [Agent Skill](https://agentskills.io): `SKILL.md`, references and standard-library scripts. Claude Code, Codex, Cursor, Copilot, Gemini CLI and others can follow it. |
 
-## Quick start
+## Install
 
-**Claude Code** (plugin):
+site2mcp is one folder, `skills/site2mcp`, in the open [Agent Skills](https://agentskills.io) format. Install it once, then use it in any app's repository. Pick the way that matches your agent.
+
+### Option 1: one command for any agent (recommended)
+
+The open-source [`skills`](https://github.com/vercel-labs/skills) installer from Vercel copies the skill into the right folder for your agent. You need [Node.js](https://nodejs.org) 18 or newer.
 
 ```bash
+npx skills add HasnainMuavia1/site2mcp
+```
+
+It asks which agents to install for. To choose up front:
+
+```bash
+npx skills add HasnainMuavia1/site2mcp -a claude-code          # one agent
+npx skills add HasnainMuavia1/site2mcp -a codex -a cursor      # several
+npx skills add HasnainMuavia1/site2mcp -g -a claude-code -y    # for all your projects, no prompts
+```
+
+Without `-g` it installs into the current project, so run it inside your app's repository. The installer sends anonymous usage data; set `DISABLE_TELEMETRY=1` to turn that off.
+
+### Option 2: Claude Code plugin
+
+Inside Claude Code:
+
+```text
 /plugin marketplace add HasnainMuavia1/site2mcp
 /plugin install site2mcp@site2mcp
 ```
 
-**Any other agent:** copy `skills/site2mcp` into the folder your agent loads skills from, or point it at [`AGENTS.md`](AGENTS.md).
+Plugins update with `/plugin marketplace update site2mcp`.
 
-Then, in your app's repository, ask:
+### Option 3: copy the folder yourself
+
+No installer needed, just `git`. Copy `skills/site2mcp` into your agent's skills folder from the table below.
+
+macOS and Linux:
+
+```bash
+git clone --depth 1 https://github.com/HasnainMuavia1/site2mcp.git /tmp/site2mcp
+mkdir -p .agents/skills
+cp -R /tmp/site2mcp/skills/site2mcp .agents/skills/
+```
+
+Windows (PowerShell):
+
+```powershell
+git clone --depth 1 https://github.com/HasnainMuavia1/site2mcp.git $env:TEMP\site2mcp
+New-Item -ItemType Directory -Force .agents\skills | Out-Null
+Copy-Item -Recurse $env:TEMP\site2mcp\skills\site2mcp .agents\skills\
+```
+
+Change `.agents/skills` to your agent's folder if it differs:
+
+| Agent | This project only | All your projects | Installer name (`-a`) |
+|---|---|---|---|
+| Claude Code | `.claude/skills/` | `~/.claude/skills/` | `claude-code` |
+| OpenAI Codex | `.agents/skills/` | `~/.agents/skills/` | `codex` |
+| Cursor | `.agents/skills/` | `~/.cursor/skills/` | `cursor` |
+| GitHub Copilot (VS Code, CLI) | `.agents/skills/` | `~/.copilot/skills/` | `github-copilot` |
+| Gemini CLI | `.agents/skills/` | `~/.gemini/skills/` | `gemini-cli` |
+| Windsurf | `.windsurf/skills/` | `~/.codeium/windsurf/skills/` | `windsurf` |
+| OpenCode | `.agents/skills/` | `~/.config/opencode/skills/` | `opencode` |
+| Cline, Zed, Warp, Amp and others | `.agents/skills/` | see the [installer's agent list](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) | see the list |
+
+Folders follow the `skills` installer's [agent list](https://github.com/vercel-labs/skills/blob/main/docs/agents.md); agents change them from time to time, so check there if one isn't picked up.
+
+**Agent without skills support?** Point it at the instructions directly: *"Read `skills/site2mcp/SKILL.md` from github.com/HasnainMuavia1/site2mcp and follow it for this repository."* [`AGENTS.md`](AGENTS.md) says the same for agents that read it.
+
+### Check it worked
+
+Start a new agent session in your app's repository and ask *"What skills do you have?"*. `site2mcp` should be in the answer. If it isn't, restart the agent (most load skills at start-up) and check the folder holds `site2mcp/SKILL.md`, not `site2mcp/site2mcp/SKILL.md`.
+
+### What you need
+
+- Python 3.10+ for the mapping scripts (they use only the standard library).
+- [`uv`](https://docs.astral.sh/uv/) to run the conformance check (`uv run --with "mcp==2.3.0" ...`).
+- Node.js 20+ if your app uses the TypeScript templates or the in-site assistant.
+- No API keys to install. The in-site assistant needs a model API key on your server only when you add it.
+
+### Use it
+
+In your app's repository, ask your agent:
 
 > Use site2mcp to make this app available to AI agents, with an in-site assistant.
 
-The agent works through the loop below and reports back when every tool is built and checked.
+The agent works through the loop below and reports back when every tool is built and checked. It doesn't stop to ask questions, apart from one: on a large codebase it asks once whether to install graphify.
+
+### Update or remove
+
+- Installer: `npx skills update site2mcp` or `npx skills remove site2mcp`.
+- Claude Code plugin: `/plugin marketplace update site2mcp`, or `/plugin uninstall site2mcp@site2mcp`.
+- Copied folder: copy the new version over it, or delete the `site2mcp` folder.
 
 ## How it works
 
