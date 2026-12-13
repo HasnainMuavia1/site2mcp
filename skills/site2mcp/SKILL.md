@@ -3,7 +3,7 @@ name: site2mcp
 description: Turn a website or web app into a secure, enterprise-grade MCP server, so AI agents (Claude, ChatGPT, Cursor, Copilot, any MCP client) can use it, and optionally add an in-site chat assistant that uses the same tools. Use it when someone asks to make their site or app work with AI agents, add MCP to an app, "convert my website into MCP", expose an API or backend as MCP tools, add an AI assistant or chatbot that can act inside their app, or add WebMCP. It maps the codebase first (cheap on tokens), plans every capability in a ledger, then builds tools one by one in a loop until all are done, each with the user's own permissions, approval before changes, audit logs and tests. Works with any stack (Next.js, Node, Python, PHP, Ruby, Java, .NET, Go).
 license: MIT
 metadata:
-  version: 0.1.0
+  version: 0.2.0
   repository: https://github.com/HasnainMuavia1/site2mcp
 ---
 
@@ -13,7 +13,7 @@ Make any site or app usable by AI agents through the Model Context Protocol (MCP
 
 ## Ground rules (read first)
 
-- **Don't stop to ask.** Pick the standard default, write the choice and the reason in `.site2mcp/DECISIONS.md`, and keep going. Ask the user only if they said "ask me", or before something that can't be undone outside the repo (deploying, rotating secrets, deleting data, pushing). When they did say "ask me", ask in plain words with a recommended choice first.
+- **Don't stop to ask.** Pick the standard default, write the choice and the reason in `.site2mcp/DECISIONS.md`, and keep going. Ask the user only if they said "ask me", before installing software on their machine (the one planned question: the graphify offer in step 1), or before something that can't be undone outside the repo (deploying, rotating secrets, deleting data, pushing). When they did say "ask me", ask in plain words with a recommended choice first.
 - **Same permissions as the user, never more.** Every tool runs as the signed-in user, inside their workspace, through the app's own permission checks. No service account that sees more than the person.
 - **Nothing changes without a person's OK.** Every tool that writes, deletes, pays, or contacts someone goes through the approval step in `references/contract.md` (preview first, single-use token second).
 - **Reuse the app's own code.** Tools call the same service functions the app's routes call. Never re-implement business rules or query the database around them.
@@ -37,7 +37,15 @@ python3 <skill>/scripts/map.py build --root <app>     # writes <app>/.site2mcp/M
 python3 <skill>/scripts/map.py show  --root <app>
 ```
 
-`MAP.md` lists stacks, every route with `file:line`, server actions, GraphQL, OpenAPI specs, data models and tables, where permissions are checked, background jobs, and any MCP code that already exists (extend it, never start a second server). For deeper questions (who calls this service, what a change touches) use a knowledge graph if one is available: see `references/codemap.md` for graphify and, for apps you have no source for, REA. Add `.site2mcp/` to the app's `.gitignore`.
+`MAP.md` lists stacks, every route with `file:line`, server actions, GraphQL, OpenAPI specs, data models and tables, where permissions are checked, background jobs, and any MCP code that already exists (extend it, never start a second server). Add `.site2mcp/` to the app's `.gitignore`.
+
+`map.py` also prints a **graphify** line. Act on it (details in `references/codemap.md`):
+- `use`: a graph exists; query it for call chains instead of opening files.
+- `run`: large codebase, graphify installed; build a graph of the code folders before step 2.
+- `offer`: large codebase, no graphify. Ask the user **once**: "This codebase is large. Install graphify (open source, Apache-2.0) to map it as a knowledge graph? It saves tokens on every question about the code. It installs one command-line tool with `uv tool install graphifyy==0.9.129`." Install only on a clear yes, then build the graph. On no or no answer, continue with the map, and record the choice in `DECISIONS.md`. If `DECISIONS.md` already records a graphify choice, follow it and don't ask again.
+- `skip`: the map is enough.
+
+For software with no source code (a compiled or minified app the owner may analyse), see REA in `references/codemap.md`; it is never offered by default.
 
 ### 2. Decide the shape (defaults in brackets)
 

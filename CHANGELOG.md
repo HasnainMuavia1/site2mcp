@@ -4,6 +4,11 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-13
+### Added
+- `map.py` measures the codebase (files, lines) and prints graphify advice: `use`, `run`, `offer` or `skip`.
+- On large codebases (150+ routes, 1,500+ files or 150,000+ lines) the skill asks once to install graphify (pinned `graphifyy==0.9.129`, only on a yes), then builds the graph on code folders only. Everything works without it.
+
 ## [0.1.0] - 2026-12-13
 ### Added
 - `site2mcp` skill: map → decide → plan → foundation → build/check loop until every tool is done, without stopping to ask.
