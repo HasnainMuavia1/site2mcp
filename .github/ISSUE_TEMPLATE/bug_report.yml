@@ -1,0 +1,26 @@
+name: Bug report
+description: Something in the skill, scripts or templates does not work as described.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran and what you saw. Remove tokens, keys and personal data.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: stack
+    attributes:
+      label: Stack and agent
+      placeholder: "e.g. Next.js 16 + Claude Code; FastAPI + Cursor"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce

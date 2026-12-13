@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>site-agent demo · Larkfield Supply (fictional)</title>
+<style>
+  body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f3f4f8;color:#14151a}
+  .app{display:grid;grid-template-columns:200px 1fr;min-height:100vh}
+  nav{background:#fff;border-right:1px solid #e7e8ee;padding:20px 14px;display:flex;flex-direction:column;gap:4px}
+  nav b{font-size:15px;margin:0 8px 18px}nav span{padding:8px 10px;border-radius:10px;font-size:13px;color:#6b6f7b}nav span.on{background:#f3f4f8;color:#14151a;font-weight:600}
+  main{padding:24px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-content:start}
+  h1{grid-column:1/-1;margin:0 0 4px;font-size:20px}
+  .tile{background:#fff;border:1px solid #e7e8ee;border-radius:16px;padding:16px}.tile small{color:#6b6f7b;font-size:12px}.tile div{font-size:22px;font-weight:700;margin-top:6px}
+  .wide{grid-column:1/-1;height:250px}.bar{height:10px;border-radius:6px;background:#eceef4;margin:14px 0}
+  site-agent{--sa-accent:#4353ff}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav><b>Larkfield Supply</b><span class="on">Overview</span><span>Orders</span><span>Customers</span><span>Products</span><span>Invoices</span><span>Support</span></nav>
+  <main>
+    <h1>Overview</h1>
+    <div class="tile"><small>Revenue this month</small><div>2,140.00</div></div>
+    <div class="tile"><small>Open orders</small><div>4</div></div>
+    <div class="tile"><small>Open tickets</small><div>2</div></div>
+    <div class="tile wide"><small>Recent orders</small><div class="bar"></div><div class="bar" style="width:80%"></div><div class="bar" style="width:92%"></div><div class="bar" style="width:70%"></div><div class="bar" style="width:85%"></div></div>
+  </main>
+</div>
+<site-agent demo open name="Zimbrel" site="Larkfield Supply" suggestions="How are sales this month?|Restock the USB lanterns"></site-agent>
+<script type="module" src="./site-agent.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+version: 2
+updates:
+  # Keeps the pinned GitHub Actions current (security fixes arrive as pull requests).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directories: ["/skills/site2mcp/templates/typescript", "/skills/site2mcp/templates/agent"]
+    schedule:
+      interval: weekly
+    groups:
+      npm:
+        patterns: ["*"]
+  - package-ecosystem: pip
+    directory: /skills/site2mcp/templates/python
+    schedule:
+      interval: weekly

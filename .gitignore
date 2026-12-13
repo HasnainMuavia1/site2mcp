@@ -1,0 +1,12 @@
+.DS_Store
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.site2mcp/
+.env
+.env.*
+!.env.example
+*.log

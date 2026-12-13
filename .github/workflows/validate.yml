@@ -1,0 +1,78 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      T: skills/site2mcp/templates
+      S: skills/site2mcp/scripts
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Skill files are present
+        run: |
+          test -f skills/site2mcp/SKILL.md
+          head -5 skills/site2mcp/SKILL.md | grep -q '^name: site2mcp$'
+          for f in contract tool-design security agent-practices architecture stacks codemap widget webmcp clients testing; do
+            test -f skills/site2mcp/references/$f.md || { echo "missing references/$f.md"; exit 1; }
+          done
+          python -c "import json; json.load(open('.claude-plugin/plugin.json')); json.load(open('.claude-plugin/marketplace.json'))"
+
+      - name: Scripts - compile and tests (map.py, ledger.py)
+        run: |
+          python -m py_compile $S/*.py
+          python -m unittest discover -s $S/tests -v
+
+      - name: TypeScript server - typecheck and tests
+        working-directory: skills/site2mcp/templates/typescript
+        run: npm ci && npm run typecheck && npm test
+
+      - name: Agent - typecheck and tests
+        working-directory: skills/site2mcp/templates/agent
+        run: npm ci && npm run typecheck && npm test
+
+      - name: Widget - syntax
+        run: node --check $T/widget/site-agent.js
+
+      - name: Python server - tests
+        working-directory: skills/site2mcp/templates/python
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --quiet -e . pytest
+          .venv/bin/python -m pytest -q
+
+      - name: Conformance against the TypeScript server
+        run: |
+          python -m pip install --quiet "mcp==2.3.0"
+          (cd $T/typescript && SITE2MCP_DEV_TOKENS=1 PORT=3333 npx tsx src/server.ts > /tmp/server.log 2>&1 &)
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:3333/health >/dev/null && break; sleep 1; done
+          python $S/conformance.py --url http://127.0.0.1:3333/mcp \
+            --token dev-maya.owner@larkfield \
+            --probe 'orders_get:{"order_id":"lf_o1001"}' \
+            --write-probe 'orders_update_status:{"order_ids":["lf_o1002"],"status":"shipped"}' \
+            --other-token dev-omar.owner@otherco \
+            --limited-token dev-sam.viewer@larkfield \
+            --forbidden 'orders_refund:{"order_id":"lf_o1002","amount":1,"reason":"test"}' \
+            --dump /tmp/tools.json
+          python -c "import json; n=len(json.load(open('/tmp/tools.json'))); print(n, 'tools'); assert n >= 19"

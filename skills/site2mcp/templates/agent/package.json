@@ -1,0 +1,23 @@
+{
+  "name": "site2mcp-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Server-side chat agent for the site2mcp widget: Claude plus your MCP tools, with human approval for every change.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "tsx src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.20.0",
+    "@modelcontextprotocol/client": "2.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3"
+  }
+}

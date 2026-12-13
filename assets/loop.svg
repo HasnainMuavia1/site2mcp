@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="t d">
+  <title id="t">The site2mcp loop</title>
+  <desc id="d">Map the codebase, decide the shape, plan every tool in a ledger, lay the foundation, then build one tool and check it, repeating until all tools are done, then finish.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#4353ff"/></marker>
+    <style>
+      text{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+      .k{font-size:12px;font-weight:700;fill:#4353ff}.t{font-size:16px;font-weight:700;fill:#14151a}.n{font-size:12.5px;fill:#5b5f6b}
+      .b{fill:#fff;stroke:#dfe1ea;stroke-width:1.5}.hot{fill:#4353ff}.line{stroke:#4353ff;stroke-width:2;fill:none}
+      .spin{transform-origin:850px 150px;animation:s 6s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+      @media (prefers-reduced-motion:reduce){.spin{animation:none}}
+    </style>
+  </defs>
+  <rect width="1200" height="300" rx="24" fill="#fbfbfd"/>
+  <g>
+    <rect x="30" y="104" width="150" height="92" rx="16" class="b"/><text x="48" y="130" class="k">1 MAP</text><text x="48" y="154" class="t">Code map</text><text x="48" y="174" class="n">routes, auth, models</text>
+    <rect x="210" y="104" width="150" height="92" rx="16" class="b"/><text x="228" y="130" class="k">2 DECIDE</text><text x="228" y="154" class="t">Shape</text><text x="228" y="174" class="n">embedded or sidecar</text>
+    <rect x="390" y="104" width="150" height="92" rx="16" class="b"/><text x="408" y="130" class="k">3 PLAN</text><text x="408" y="154" class="t">Ledger</text><text x="408" y="174" class="n">merge, skip, name</text>
+    <rect x="570" y="104" width="150" height="92" rx="16" class="b"/><text x="588" y="130" class="k">4 FOUNDATION</text><text x="588" y="154" class="t">Guard kit</text><text x="588" y="174" class="n">auth, approval, audit</text>
+    <path class="line" d="M180 150 H 206" marker-end="url(#a)"/><path class="line" d="M360 150 H 386" marker-end="url(#a)"/><path class="line" d="M540 150 H 566" marker-end="url(#a)"/><path class="line" d="M720 150 H 760" marker-end="url(#a)"/>
+  </g>
+  <g>
+    <circle cx="850" cy="150" r="86" fill="#eef0ff" stroke="#c9cfff" stroke-width="1.5"/>
+    <g class="spin"><path d="M850 64 a86 86 0 0 1 74 43" stroke="#4353ff" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+    <text x="850" y="128" text-anchor="middle" class="k">5 + 6 LOOP</text>
+    <text x="850" y="152" text-anchor="middle" class="t">Build one tool</text>
+    <text x="850" y="172" text-anchor="middle" class="n">test, conformance,</text>
+    <text x="850" y="189" text-anchor="middle" class="n">mark done, next</text>
+  </g>
+  <path class="line" d="M936 150 H 996" marker-end="url(#a)"/>
+  <text x="966" y="138" text-anchor="middle" class="n" style="font-size:11px">all done</text>
+  <g><rect x="1000" y="104" width="170" height="92" rx="16" class="hot"/><text x="1018" y="130" class="k" style="fill:#c9cfff">7 FINISH</text><text x="1018" y="154" class="t" style="fill:#fff">Ship</text><text x="1018" y="174" class="n" style="fill:#dfe3ff">assistant, docs, report</text></g>
+  <text x="600" y="262" text-anchor="middle" class="n">The ledger lives on disk, so a new session picks up exactly where the last one stopped.</text>
+</svg>
