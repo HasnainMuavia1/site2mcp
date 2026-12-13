@@ -8,6 +8,9 @@ import { createApp } from "../../typescript/src/app.js";
 import { db } from "../../typescript/src/domain/store.js";
 import { Conversation, type AgentEvent, type Model } from "../src/agent.js";
 
+/** A local-only dev token for the made-up demo shop ("dev-<user>.<role>@<tenant>"); servers refuse these in production. */
+const devToken = (user: string, role: string, tenant = "larkfield") => `dev-${user}.${role}@${tenant}`;
+
 let http: Server; let mcpUrl: URL;
 before(async () => {
   http = createServer();
@@ -35,7 +38,7 @@ const stock = () => db("larkfield").products.find((p) => p.sku === "STV-MINI")!.
 test("a change pauses for the person; the model never sees the approval token", async () => {
   const seen: string[] = []; const events: AgentEvent[] = [];
   const before = stock();
-  const conv = new Conversation({ mcpUrl, userToken: "dev-maya.owner@larkfield", model: scripted([
+  const conv = new Conversation({ mcpUrl, userToken: devToken("maya", "owner"), model: scripted([
     [say("Adding 5 stoves."), use("tu1", "products_adjust_stock", { sku: "STV-MINI", change: 5, reason: "Delivery" })],
     [say("Done: stock is now updated.")],
   ], seen) });
@@ -56,7 +59,7 @@ test("a change pauses for the person; the model never sees the approval token", 
 test("declining changes nothing and tells the model", async () => {
   const seen: string[] = []; const events: AgentEvent[] = [];
   const before = stock();
-  const conv = new Conversation({ mcpUrl, userToken: "dev-maya.owner@larkfield", model: scripted([
+  const conv = new Conversation({ mcpUrl, userToken: devToken("maya", "owner"), model: scripted([
     [use("tu2", "products_adjust_stock", { sku: "STV-MINI", change: -1, reason: "Count" })],
     [say("Okay, left it as is.")],
   ], seen) });
@@ -68,7 +71,7 @@ test("declining changes nothing and tells the model", async () => {
 
 test("reads run straight through and stream text", async () => {
   const events: AgentEvent[] = [];
-  const conv = new Conversation({ mcpUrl, userToken: "dev-sam.support@larkfield", model: scripted([
+  const conv = new Conversation({ mcpUrl, userToken: devToken("sam", "support"), model: scripted([
     [use("tu3", "tickets_search", { status: "open" })],
     [say("You have 1 open ticket.")],
   ], []) });
