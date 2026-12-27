@@ -12,12 +12,12 @@
     "test": "tsx --test test/*.test.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "1.20.0",
-    "@modelcontextprotocol/client": "2.5.0"
+    "@anthropic-ai/sdk": "1.25.0",
+    "@modelcontextprotocol/client": "2.6.0"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
     "tsx": "4.23.16",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   }
 }
